@@ -11,18 +11,19 @@ jobs:
 
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Setup Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: 3.11
 
     - name: Install Dependencies
       run: |
-        pip install -r requirements.txt
+        python -m pip install --upgrade pip
+        pip install --no-cache-dir -r requirements.txt
 
-    - name: Run Django Check
+    - name: Django Check
       run: |
         python manage.py check
 
@@ -34,8 +35,8 @@ jobs:
         key: ${{ secrets.SERVER_SSH_KEY }}
         script: |
           cd /var/www/IndiaTrustHub
-          source venv/bin/activate
           git pull origin main
+          source venv/bin/activate
           pip install -r requirements.txt
           python manage.py migrate
           sudo systemctl restart gunicorn
